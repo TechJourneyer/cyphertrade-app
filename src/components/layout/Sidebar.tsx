@@ -25,6 +25,7 @@ import {
   Gauge,
   ScrollText,
   ListChecks,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { env } from '@/lib/env'
@@ -81,6 +82,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Admin',
     items: [
+      { label: 'Cockpit', href: '/cockpit', icon: SlidersHorizontal, role: 'admin' },
       { label: 'Users',       href: '/users',       icon: Users,       role: 'admin' },
       { label: 'Roles',       href: '/roles',       icon: ShieldCheck, role: 'admin' },
       { label: 'Index files', href: '/market/indices', icon: Table2, role: 'admin' },
