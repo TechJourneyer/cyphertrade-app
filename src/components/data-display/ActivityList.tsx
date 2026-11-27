@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import type { ActivityLog, ActivityLogOrder } from '@/types/api'
-import { StatusBadge } from '@/components/data-display/StatusBadge'
 import { formatCurrency, formatWhen } from '@/lib/utils'
 
 function orderSummary(order: ActivityLogOrder): string {
   const parts = [
+    `Order #${order.id}`,
     order.order_stage_label,
     order.order_type_label,
     order.transaction_type_label,
@@ -46,14 +46,11 @@ export function ActivityList({
           </div>
           <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{log.message || '—'}</p>
           {log.order && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <p className="mt-2 text-xs text-muted-foreground">
               <Link href={`/orders/${log.order.id}`} className="font-medium text-primary hover:underline">
                 {orderSummary(log.order)}
               </Link>
-              {log.order.status_label && (
-                <StatusBadge status={log.order.status_label.toLowerCase()} />
-              )}
-            </div>
+            </p>
           )}
         </li>
       ))}
