@@ -1,5 +1,23 @@
-import type { ActivityLog } from '@/types/api'
-import { formatWhen } from '@/lib/utils'
+import Link from 'next/link'
+import type { ActivityLog, ActivityLogOrder } from '@/types/api'
+import { StatusBadge } from '@/components/data-display/StatusBadge'
+import { formatCurrency, formatWhen } from '@/lib/utils'
+
+function orderSummary(order: ActivityLogOrder): string {
+  const parts = [
+    order.order_stage_label,
+    order.order_type_label,
+    order.transaction_type_label,
+    order.exit_reason_label,
+    order.quantity != null ? `Qty ${order.quantity}` : null,
+    order.price != null && order.price > 0 ? formatCurrency(order.price) : null,
+    order.trigger_price != null && order.trigger_price > 0
+      ? `trigger ${formatCurrency(order.trigger_price)}`
+      : null,
+  ]
+
+  return parts.filter(Boolean).join(' · ')
+}
 
 export function ActivityList({
   logs,
@@ -27,6 +45,16 @@ export function ActivityList({
             <time className="text-xs text-muted-foreground">{formatWhen(log.created_at)}</time>
           </div>
           <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{log.message || '—'}</p>
+          {log.order && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <Link href={`/orders/${log.order.id}`} className="font-medium text-primary hover:underline">
+                {orderSummary(log.order)}
+              </Link>
+              {log.order.status_label && (
+                <StatusBadge status={log.order.status_label.toLowerCase()} />
+              )}
+            </div>
+          )}
         </li>
       ))}
     </ol>

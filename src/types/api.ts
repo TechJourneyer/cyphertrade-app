@@ -142,6 +142,18 @@ export interface TradingApiRequestLog {
   created_at: string | null
 }
 
+export interface ActivityLogOrder {
+  id: number
+  order_stage_label: string | null
+  order_type_label: string | null
+  transaction_type_label: string | null
+  exit_reason_label: string | null
+  status_label: string | null
+  quantity: number
+  price: number | null
+  trigger_price: number | null
+}
+
 export interface ActivityLog {
   id:         number
   trade_id:   number | null
@@ -149,6 +161,7 @@ export interface ActivityLog {
   activity:   string | null
   activity_label?: string | null
   message:    string | null
+  order?:     ActivityLogOrder | null
   created_at: string | null
 }
 
