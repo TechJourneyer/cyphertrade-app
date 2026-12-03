@@ -20,6 +20,7 @@ import { useLiveMarketPolling } from '@/hooks/useLiveMarketPolling'
 import { useTradingAccount } from '@/hooks/useTradingAccount'
 import { useToast } from '@/hooks/useToast'
 import { PageShell } from '@/components/layout/PageShell'
+import { PriceFeedStatus } from '@/components/dashboard/PriceFeedStatus'
 import { SetupChecklistPanel, SetupStatusButton } from '@/components/dashboard/SetupChecklist'
 import { StatCard } from '@/components/data-display/StatCard'
 import { StaleIndicator } from '@/components/data-display/StaleIndicator'
@@ -143,6 +144,8 @@ export default function DashboardPage() {
       breadcrumbs={[{ label: 'Dashboard' }]}
       actions={
           <div className="flex items-center gap-3">
+            <PriceFeedStatus />
+
             {/* Market status */}
             {isPending ? (
               <Skeleton className="h-5 w-20" />
