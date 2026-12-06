@@ -1,0 +1,32 @@
+---
+description: Branch from develop or hotfix, prepend release notes, and record durable knowledge for every CypherTrade feature or bug
+alwaysApply: true
+---
+
+# CypherTrade workflow
+
+Follow `AGENTS.md` before editing `cyphertrade-api` or `cyphertrade-app`. Read `KNOWLEDGE.md` in the repo you edit.
+
+## Branch before the first code edit
+
+`YYMMDD` in Asia/Kolkata, then an underscore, then a lowercase hyphenated slug.
+
+- Feature: `feature/261207_slug` cut from `develop` → merge to `develop` → `master`
+- Bug: `bug/261207_slug` cut from `develop` → merge to `develop` → `master`
+- Hotfix (only when the user says hotfix or production): `bug/261207_slug` cut from `hotfix` → `hotfix` → `master`, then merge `hotfix` into `develop`
+
+Use the same branch name in both repos when one issue touches api and app. Reuse this task's branch. Do not cut from `main` or `master`. Commit, push, and merge only when the user asks.
+
+```bash
+TZ=Asia/Kolkata date +%y%m%d
+git fetch origin && git checkout develop && git pull --ff-only
+git checkout -b feature/261207_slug
+```
+
+## Release notes
+
+Prepend `RELEASE_NOTES.md` in each repo that changed. Never append. Include branch, date, one-line description, and all five lines: Migrations, Restart, Directories / permissions, Seeders, Config (cockpit / bot / trading account). Write `none` or `unknown — confirm before release`.
+
+## Knowledge
+
+Prepend `KNOWLEDGE.md` only for invariants and deploy traps a later change would get wrong. Do not log every fix.

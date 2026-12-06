@@ -15,21 +15,15 @@ chmod +x setup.sh
 
 ## Prerequisites
 
-**Important:** This React app connects to the **cyphertrade-api** backend.
+This app talks to **cyphertrade-api**. Start the API first. It brings up MySQL and Redis.
 
-1. Start the old cyphertrade project (for MySQL):
-   ```bash
-   cd ../cyphertrade
-   ./setup.sh start
-   ```
-
-2. Start the API:
+1. Start the API:
    ```bash
    cd ../cyphertrade-api
    ./setup.sh start
    ```
 
-3. Then start this React app:
+2. Then start this app:
    ```bash
    ./setup.sh setup
    ```
