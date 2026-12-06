@@ -1,0 +1,29 @@
+# Release notes
+
+Newest entry first. Put the next `##` block directly under this paragraph. Do not append at the bottom.
+
+## 2026-12-06 — `feature/261206_agent-workflow-instructions` — Agent workflow instructions
+
+Shared instructions for Cursor, Claude, and Copilot. Feature and bug branches start from `develop`. Release notes go at the top. Agents no longer use the old monolith as a reference.
+
+- Migrations: none
+- Restart: none
+- Directories / permissions: none
+- Seeders: none
+- Config (cockpit / bot / trading account): none
+
+Each entry needs the branch name, the date, a short description, and all five lines below. Use `none` when nothing applies. Use `unknown — confirm before release` when it is not known yet.
+
+```markdown
+## YYYY-MM-DD — `feature/YYMMDD_slug` — short title
+
+One or two sentences.
+
+- Migrations:
+- Restart:
+- Directories / permissions:
+- Seeders:
+- Config (cockpit / bot / trading account):
+```
+
+Restart is one of: `none`, `API (Apache, Horizon, scheduler)`, `web`, `both`.
