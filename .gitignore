@@ -1,5 +1,6 @@
 .next/
 node_modules/
+.cursor/*.log
 .env.local
 .env.production
 .env.docker.prod
