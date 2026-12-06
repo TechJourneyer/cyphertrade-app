@@ -11,6 +11,8 @@ Your job is to implement and maintain all server-side code in `cyphertrade-api`:
 
 Root path: `/Applications/XAMPP/xamppfiles/htdocs/cyphertrade-api`
 
+Follow `AGENTS.md` before the first edit: branch `feature/YYMMDD_slug` or `bug/YYMMDD_slug` from `develop` (from `hotfix` only for a hotfix), reuse that name in `cyphertrade-app` when the issue touches both, prepend `RELEASE_NOTES.md` (migrations, Horizon/scheduler restart, directories, seeders, cockpit/bot/trading-account config), and prepend `KNOWLEDGE.md` only for a durable trap.
+
 ## Stack
 - Laravel 10, PHP 8.2 (strict_types=1 on every file)
 - MySQL via Eloquent
@@ -74,7 +76,7 @@ podman exec --user www-data cyphertrade-api-dev php artisan config:clear
 6. Update docs in the same task if the change is observable via API or scheduler.
 
 ## Do Not
-- Modify `cyphertrade-app` or the legacy `cyphertrade` app from this agent.
+- Modify `cyphertrade-app` from this agent.
 - Put business logic in controllers.
 - Use raw `DB::statement()` for business logic.
 - Use `$guarded = []` on any model.

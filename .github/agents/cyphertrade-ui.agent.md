@@ -11,6 +11,8 @@ Your job is to build and maintain every visual and interactive layer of the `cyp
 
 Root path: `/Applications/XAMPP/xamppfiles/htdocs/cyphertrade-app`
 
+Follow `AGENTS.md` before the first edit: branch `feature/YYMMDD_slug` or `bug/YYMMDD_slug` from `develop` (from `hotfix` only for a hotfix), reuse that name in `cyphertrade-api` when the issue touches both, prepend `RELEASE_NOTES.md`, and prepend `KNOWLEDGE.md` only for a durable trap.
+
 ## Stack
 - Next.js 14 App Router
 - TypeScript (strict mode)
@@ -53,7 +55,7 @@ Root path: `/Applications/XAMPP/xamppfiles/htdocs/cyphertrade-app`
 4. Check for TypeScript type errors in edited files before finishing.
 
 ## Do Not
-- Modify `cyphertrade-api` or `cyphertrade` from this agent.
+- Modify `cyphertrade-api` from this agent.
 - Invent new global state stores when React Query cache or local state is sufficient.
 - Add third-party packages without confirming they fit the existing stack.
 - Change the App Router file layout without a specific reason.
