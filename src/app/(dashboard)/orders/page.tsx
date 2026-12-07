@@ -21,6 +21,7 @@ const STATUS_OPTIONS = [
   { label: 'Partially filled', value: '3' },
   { label: 'Rejected', value: '4' },
   { label: 'Cancelled', value: '5' },
+  { label: 'Not sent', value: '7' },
 ]
 
 function money(value: unknown): string {

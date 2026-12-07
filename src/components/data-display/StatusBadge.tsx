@@ -36,6 +36,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   filled:        { label: 'Filled',        className: 'bg-success/15 text-success border-success/30' },
   'partially filled': { label: 'Partially filled', className: 'bg-primary/15 text-primary border-primary/30' },
   cancelled:     { label: 'Cancelled',     className: 'bg-muted text-muted-foreground border-border' },
+  'not sent':    { label: 'Not sent',      className: 'bg-warning/15 text-warning border-warning/30' },
   rejected:      { label: 'Rejected',      className: 'bg-destructive/15 text-destructive border-destructive/30' },
   expired:       { label: 'Expired',       className: 'bg-muted text-muted-foreground border-border' },
   // Trades

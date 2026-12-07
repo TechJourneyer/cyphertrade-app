@@ -71,6 +71,9 @@ export default function OrderDetailPage() {
           <Fact label="Side">{order.transaction_type_label ?? order.transaction_type ?? '—'}</Fact>
           <Fact label="Status">
             <StatusBadge status={(order.status_label ?? String(order.status ?? '')).toLowerCase()} />
+            {order.status_note && (
+              <p className="mt-1 text-xs text-muted-foreground">{order.status_note}</p>
+            )}
           </Fact>
           <Fact label="Quantity">{order.quantity}</Fact>
           <Fact label="Price">{money(order.price)}</Fact>
