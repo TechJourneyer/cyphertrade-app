@@ -65,7 +65,26 @@ export interface DashboardData {
   entries_blocked_reason: string | null
   capital: Array<{ id: number; name: string; active: boolean; committed: number; max: number }>
   day_strip: { signals: number; pending: number; open: number; rejected: number; failed_jobs: number }
+  session_trades: SessionTrade[]
   sync_alerts: Array<{ name: string; last_success_at: string | null; stale: boolean }>
+}
+
+export interface SessionTrade {
+  trade_id: number
+  instrument_key: string | null
+  trading_symbol: string | null
+  name: string | null
+  signal: string | null
+  status_label: string | null
+  entry_filled: boolean
+  entry_trigger_price: number | null
+  entry_price: number | null
+  current_price: number | null
+  entry_basis: number | null
+  filled_quantity: number
+  fees: number
+  pnl_realized: boolean
+  pnl: number | null
 }
 
 // ─── Bots ────────────────────────────────────────────────────────────────────
@@ -181,6 +200,7 @@ export interface Order {
   validity_label?:    string | null
   status:             string | number | null
   status_label?:      string | null
+  status_note?:       string | null
   exit_reason:        string | number | null
   exit_reason_label?: string | null
   quantity:           number

@@ -2,6 +2,16 @@
 
 Newest entry first. Put the next `##` block directly under this paragraph. Do not append at the bottom.
 
+## 2026-12-07 — `feature/261207_cancel-state-and-session-trades` — Cancel state and session trades
+
+The orders list can filter "Not sent" separately from "Cancelled". The dashboard live market session links every trade and shows entry trigger, entry price, and the live market price apart. P&L stays blank until the entry order fills.
+
+- Migrations: none
+- Restart: web
+- Directories / permissions: none
+- Seeders: none
+- Config (cockpit / bot / trading account): none
+
 ## 2026-12-06 — `feature/261206_agent-workflow-instructions` — Agent workflow instructions
 
 Shared instructions for Cursor, Claude, and Copilot. Feature and bug branches start from `develop`. Release notes go at the top. Agents no longer use the old monolith as a reference.

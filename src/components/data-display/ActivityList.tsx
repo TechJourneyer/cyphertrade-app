@@ -9,6 +9,7 @@ function orderSummary(order: ActivityLogOrder): string {
     order.order_type_label,
     order.transaction_type_label,
     order.exit_reason_label,
+    order.status_label,
     order.quantity != null ? `Qty ${order.quantity}` : null,
     order.price != null && order.price > 0 ? formatCurrency(order.price) : null,
     order.trigger_price != null && order.trigger_price > 0

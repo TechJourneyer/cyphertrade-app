@@ -20,6 +20,7 @@ import { useLiveMarketPolling } from '@/hooks/useLiveMarketPolling'
 import { useTradingAccount } from '@/hooks/useTradingAccount'
 import { useToast } from '@/hooks/useToast'
 import { PageShell } from '@/components/layout/PageShell'
+import { LiveSessionTrades } from '@/components/dashboard/LiveSessionTrades'
 import { PriceFeedStatus } from '@/components/dashboard/PriceFeedStatus'
 import { SetupChecklistPanel, SetupStatusButton } from '@/components/dashboard/SetupChecklist'
 import { StatCard } from '@/components/data-display/StatCard'
@@ -381,13 +382,12 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* Second row — live market + recent activity */}
+      {/* Second row — live market session + recent activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Live market snapshot with polling */}
-        <div className="bg-surface-1 rounded-lg p-5 space-y-3">
+        <div className="bg-surface-1 rounded-lg p-5 space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Live Market (3s polling)
+              Live market session
             </p>
             {isStale && (
               <StaleIndicator
@@ -408,22 +408,45 @@ export default function DashboardPage() {
             </p>
           ) : (
             <div className="space-y-2">
-              {ticks.slice(0, 5).map((tick) => (
-                <div key={tick.instrument_key} className="flex items-center justify-between p-2 bg-surface-2 rounded text-sm">
-                  <div>
-                    <p className="font-medium">{tick.trading_symbol}</p>
-                    <p className="text-xs text-muted-foreground">{tick.name}</p>
+              {ticks.slice(0, 6).map((tick) => {
+                const linked = (data?.session_trades ?? []).filter(
+                  (trade) => trade.instrument_key === tick.instrument_key,
+                )
+                return (
+                  <div key={tick.instrument_key} className="flex items-center justify-between gap-3 rounded bg-surface-2 p-2 text-sm">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{tick.trading_symbol}</p>
+                      <p className="truncate text-xs text-muted-foreground">{tick.name}</p>
+                      {linked.length > 0 && (
+                        <p className="mt-1 flex flex-wrap gap-x-2 text-xs">
+                          {linked.map((trade) => (
+                            <Link
+                              key={trade.trade_id}
+                              href={`/trades/${trade.trade_id}`}
+                              className="font-medium text-primary hover:underline"
+                            >
+                              Trade {trade.trade_id}
+                            </Link>
+                          ))}
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <p className="font-mono">₹{tick.last_price.toFixed(2)}</p>
+                      <p className={`text-xs font-mono ${tick.change_percent > 0 ? 'text-gain' : 'text-loss'}`}>
+                        {tick.change_percent > 0 ? '+' : ''}{tick.change_percent.toFixed(2)}%
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-mono">₹{tick.last_price.toFixed(2)}</p>
-                    <p className={`text-xs font-mono ${tick.change_percent > 0 ? 'text-gain' : 'text-loss'}`}>
-                      {tick.change_percent > 0 ? '+' : ''}{tick.change_percent.toFixed(2)}%
-                    </p>
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
+          <LiveSessionTrades
+            trades={data?.session_trades ?? []}
+            ticks={ticks}
+            isLoading={isPending}
+          />
         </div>
 
         {/* Recent activity placeholder */}
