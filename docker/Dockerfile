@@ -35,6 +35,16 @@ LABEL description="Cyphertrade Next.js App - Production"
 
 WORKDIR /app
 
+# Stamped by ct-build-app. Read at request time by /api/revision. .git is not in this image.
+ARG DEPLOY_BRANCH=unknown
+ARG DEPLOY_COMMIT=
+ARG DEPLOY_COMMITTED_AT=
+ARG DEPLOY_BUILT_AT=
+ENV DEPLOY_BRANCH=${DEPLOY_BRANCH} \
+    DEPLOY_COMMIT=${DEPLOY_COMMIT} \
+    DEPLOY_COMMITTED_AT=${DEPLOY_COMMITTED_AT} \
+    DEPLOY_BUILT_AT=${DEPLOY_BUILT_AT}
+
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0

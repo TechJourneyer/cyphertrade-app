@@ -7,6 +7,7 @@ import { useAuthStore, selectHasHydrated, selectIsAuthed } from '@/store/auth'
 import { useTradingAccount } from '@/hooks/useTradingAccount'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Topbar } from '@/components/layout/Topbar'
+import { DeployRevisionBar } from '@/components/layout/DeployRevisionBar'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
 
@@ -88,6 +89,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 animate-fade-in">
           {children}
         </main>
+        <DeployRevisionBar />
       </div>
     </div>
   )
