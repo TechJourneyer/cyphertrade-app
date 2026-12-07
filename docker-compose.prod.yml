@@ -8,6 +8,10 @@ services:
       dockerfile: docker/Dockerfile
       args:
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - DEPLOY_BRANCH=${DEPLOY_BRANCH:-unknown}
+        - DEPLOY_COMMIT=${DEPLOY_COMMIT:-}
+        - DEPLOY_COMMITTED_AT=${DEPLOY_COMMITTED_AT:-}
+        - DEPLOY_BUILT_AT=${DEPLOY_BUILT_AT:-}
     container_name: cyphertrade-web
     restart: unless-stopped
     ports:
@@ -17,6 +21,8 @@ services:
       PORT: 3000
       HOSTNAME: 0.0.0.0
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+    volumes:
+      - ./.git:/app/.git:ro
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000 >/dev/null 2>&1"]
       interval: 30s

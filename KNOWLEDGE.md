@@ -7,6 +7,9 @@ What to remember. Where it lives. What breaks if ignored.
 
 ## Notes
 
+### 2026-12-07 — running revision (`feature/261207_deploy-revision`)
+The footer calls `/api/revision` on the web container. That route reads `DEPLOY_BRANCH`, `DEPLOY_COMMIT`, `DEPLOY_COMMITTED_AT`, and `DEPLOY_BUILT_AT` at request time. `ct-build-app` must pass them as image build args. They are not `NEXT_PUBLIC_` values, so a client bundle rebuild alone does not update the stamp. `.git` is not in the production image.
+
 ### 2026-12-06 — active repos only (`feature/261206_agent-workflow-instructions`)
 Product work is only in `cyphertrade-api` and `cyphertrade-app`. Do not read or edit the old monolith for behavior. MySQL and Redis start with `cyphertrade-api`.
 
