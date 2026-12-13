@@ -7,6 +7,9 @@ What to remember. Where it lives. What breaks if ignored.
 
 ## Notes
 
+### 2026-12-13 — Telegram link is not the destination (`feature/261213_telegram-alerts`)
+The users screen stores a mobile number and shows a `t.me` link. Messages are delivered only after the API binds `telegram_chat_id`. The dashboard `funds` block is the 07:45 IST snapshot for that day. Do not call the broker from the web app, and do not refresh it through the session.
+
 ### 2026-12-07 — running revision (`feature/261207_deploy-revision`)
 The footer calls `/api/revision` on the web container. That route reads `DEPLOY_BRANCH`, `DEPLOY_COMMIT`, `DEPLOY_COMMITTED_AT`, and `DEPLOY_BUILT_AT` at request time. `ct-build-app` must pass them as image build args. They are not `NEXT_PUBLIC_` values, so a client bundle rebuild alone does not update the stamp. `.git` is not in the production image.
 

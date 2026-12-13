@@ -1,11 +1,12 @@
 import { apiGet, apiList, apiPost, apiPatch } from './client'
-import type { User, PaginationMeta } from '@/types/api'
+import type { User, PaginationMeta, TelegramLink } from '@/types/api'
 
 export interface CreateUserPayload {
   name: string
   email: string
   password: string
   roles: string[]
+  mobile?: string | null
 }
 
 export interface UpdateUserPayload extends Partial<CreateUserPayload> {}
@@ -41,4 +42,8 @@ export async function create(payload: CreateUserPayload): Promise<User> {
  */
 export async function update(id: number, payload: UpdateUserPayload): Promise<User> {
   return apiPatch<User>(`/users/${id}`, payload)
+}
+
+export async function createTelegramLink(id: number): Promise<TelegramLink> {
+  return apiPost<TelegramLink>(`/users/${id}/telegram-link`)
 }

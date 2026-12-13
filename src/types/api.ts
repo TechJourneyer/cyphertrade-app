@@ -64,6 +64,16 @@ export interface DashboardData {
   entries_blocked: boolean
   entries_blocked_reason: string | null
   capital: Array<{ id: number; name: string; active: boolean; committed: number; max: number }>
+  funds: Array<{
+    account_id: number
+    account_name: string
+    available: number | null
+    still_needed: number | null
+    shortfall: number | null
+    checked_at: string | null
+    error: string | null
+    stale: boolean
+  }>
   day_strip: { signals: number; pending: number; open: number; rejected: number; failed_jobs: number }
   session_trades: SessionTrade[]
   sync_alerts: Array<{ name: string; last_success_at: string | null; stale: boolean }>
@@ -331,9 +341,17 @@ export interface User {
   id:         number
   name:       string
   email:      string
+  mobile:     string | null
+  telegram_linked: boolean
+  telegram_linked_at: string | null
   roles:      string[]
   is_active:  boolean
   created_at: string
+}
+
+export interface TelegramLink {
+  url: string | null
+  expires_at: string
 }
 
 // ─── Roles & Permissions ──────────────────────────────────────────────────────

@@ -31,7 +31,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { cn, formatCurrency } from '@/lib/utils'
 import Link from 'next/link'
-import type { Bot as BotType } from '@/types/api'
+import type { Bot as BotType, DashboardData } from '@/types/api'
 
 export default function DashboardPage() {
   const { activeAccount, activeAccountId, hasAccounts, isAllAccounts } = useTradingAccount()
@@ -203,6 +203,10 @@ export default function DashboardPage() {
             Connect terminal
           </Link>
         </div>
+      )}
+
+      {(data?.funds?.length ?? 0) > 0 && (
+        <FundsSnapshot rows={data?.funds ?? []} />
       )}
 
       {(data?.pending_after_cutoff ?? 0) > 0 && (
@@ -469,4 +473,38 @@ export default function DashboardPage() {
       </div>
     </PageShell>
   )
+}
+
+function FundsSnapshot({ rows }: { rows: DashboardData['funds'] }) {
+  const short = rows.some((row) => !row.stale && (row.shortfall ?? 0) > 0)
+
+  return (
+    <div
+      role={short ? 'alert' : undefined}
+      className={cn(
+        'rounded-lg border px-4 py-3 text-sm',
+        short ? 'border-warning/40 bg-warning/10' : 'border-border bg-surface-1',
+      )}
+    >
+      <p className={cn('font-medium', short ? 'text-warning' : 'text-foreground')}>
+        {short ? 'Not enough funds for active bots' : 'Funds for active bots'}
+      </p>
+      <ul className="mt-2 space-y-1 text-muted-foreground">
+        {rows.map((row) => (
+          <li key={row.account_id}>
+            {row.stale
+              ? `${row.account_name}: not checked this morning.`
+              : `${row.account_name}: available ${formatCurrency(row.available)}, still needed ${formatCurrency(row.still_needed)}, short ${formatCurrency(row.shortfall)}. Checked ${fundsCheckedLabel(row.checked_at)}.${row.error === 'terminal off' ? ' Funds were not checked because the terminal is off.' : ''}${row.error && row.error !== 'terminal off' ? ' Funds check failed.' : ''}`}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function fundsCheckedLabel(value: string | null): string {
+  if (!value) return 'not yet'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'not yet'
+  return date.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 }

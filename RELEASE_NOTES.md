@@ -2,6 +2,16 @@
 
 Newest entry first. Put the next `##` block directly under this paragraph. Do not append at the bottom.
 
+## 2026-12-13 — `feature/261213_telegram-alerts` — Telegram alerts
+
+The users screen can save a mobile number and show the one-time Telegram link. The dashboard shows the morning funds check: available funds, what active bots still need, and any shortfall.
+
+- Migrations: none
+- Restart: web
+- Directories / permissions: none
+- Seeders: none
+- Config (cockpit / bot / trading account): none
+
 ## 2026-12-07 — `feature/261207_deploy-revision` — Running revision in the footer
 
 Every signed-in page shows the web branch, commit, and deploy time beside the API revision. `ct-build-app` stamps the web image. Local dev reads the git checkout.

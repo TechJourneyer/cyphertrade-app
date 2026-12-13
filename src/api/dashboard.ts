@@ -1,6 +1,8 @@
 import { apiGet } from './client'
 import type { DashboardData, SessionTrade } from '@/types/api'
 
+type FundsSnapshot = DashboardData['funds']
+
 interface RawDashboardResponse {
   bots?: {
     active?: number
@@ -44,6 +46,7 @@ interface RawDashboardResponse {
   entries_blocked?: boolean
   entries_blocked_reason?: string | null
   capital?: Array<{ id: number; name: string; active: boolean; committed: number; max: number }>
+  funds?: FundsSnapshot
   day_strip?: { signals: number; pending: number; open: number; rejected: number; failed_jobs: number }
   session_trades?: SessionTrade[]
   sync_alerts?: Array<{ name: string; last_success_at: string | null; stale: boolean }>
@@ -74,6 +77,7 @@ export async function getDashboard(accountId?: number | null): Promise<Dashboard
     entries_blocked: Boolean(raw.entries_blocked),
     entries_blocked_reason: raw.entries_blocked_reason ?? null,
     capital: raw.capital ?? [],
+    funds: raw.funds ?? [],
     day_strip: raw.day_strip ?? { signals: 0, pending: 0, open: 0, rejected: 0, failed_jobs: 0 },
     session_trades: raw.session_trades ?? [],
     sync_alerts: raw.sync_alerts ?? [],
