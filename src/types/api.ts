@@ -127,6 +127,20 @@ export interface Bot {
 
 export type AccountStatus = 'active' | 'inactive' | 'token_expired'
 
+export interface BrokerAppUrls {
+  redirect_url: string
+  postback_url: string
+  notifier_webhook_url: string
+}
+
+export interface TradingAccountFundSnapshot {
+  available: number | null
+  still_needed: number | null
+  shortfall: number | null
+  checked_at: string | null
+  error: string | null
+}
+
 export interface TradingAccount {
   id:               number
   account_name:     string
@@ -137,6 +151,8 @@ export interface TradingAccount {
   is_terminal_on:   boolean
   sandbox_enabled:  boolean
   has_sandbox_token: boolean
+  broker_urls?:     BrokerAppUrls | null
+  fund?:            TradingAccountFundSnapshot | null
   expiry_time:      string | null
   last_verified_at: string | null
   created_at:       string

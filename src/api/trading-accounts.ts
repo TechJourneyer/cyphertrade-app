@@ -1,5 +1,5 @@
 import { apiGet, apiList, apiPost, apiPatch } from './client'
-import type { TradingAccount, PaginationMeta } from '@/types/api'
+import type { TradingAccount, TradingAccountFundSnapshot, PaginationMeta } from '@/types/api'
 
 export interface CredentialField {
   name:             string
@@ -102,6 +102,13 @@ export interface TokenCheckResult {
  * Check the saved live token and the sandbox token without placing an order.
  * Pass sandbox_token to test a value that has not been saved yet.
  */
+/**
+ * Ask the broker for available funds and store the snapshot.
+ */
+export async function checkFunds(id: number): Promise<TradingAccountFundSnapshot> {
+  return apiPost<TradingAccountFundSnapshot>(`/trading-accounts/${id}/funds`)
+}
+
 export async function verifyToken(
   id: number,
   payload?: { sandbox_token?: string },

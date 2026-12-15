@@ -7,6 +7,9 @@ What to remember. Where it lives. What breaks if ignored.
 
 ## Notes
 
+### 2026-12-15 — Broker URLs come from the account (`feature/261215_account-urls-and-funds`)
+The bot and trading account pages show `broker_urls` from the trading account. Do not build the redirect, postback, or notifier URL in the browser. "Check available funds" calls the API once when the user asks and updates the stored snapshot. The dashboard still only reads that snapshot.
+
 ### 2026-12-13 — Telegram link is not the destination (`feature/261213_telegram-alerts`)
 The users screen stores a mobile number and shows a `t.me` link. Messages are delivered only after the API binds `telegram_chat_id`. The dashboard `funds` block is the 07:45 IST snapshot for that day. Do not call the broker from the web app, and do not refresh it through the session.
 

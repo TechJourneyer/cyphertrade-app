@@ -53,15 +53,19 @@ bug/261207_horizon-stuck-after-deploy
 - Create the branch locally. Commit only when the user asks. Push and merge only when the user asks.
 - Do not create a branch for a question that does not change code.
 
+Before the first edit of a new feature, bug, or hotfix, run `git status --short` in each repo you will change.
+
+- If that command prints anything, stop and ask the user to confirm before you switch branches, pull, or create a branch. Do not stash, reset, commit, or discard those changes unless the user asks.
+- If it prints nothing, check out `develop` (or `hotfix` when this is a hotfix), pull, then create the feature or bug branch.
+
 ```bash
 TZ=Asia/Kolkata date +%y%m%d
+git status --short
 git fetch origin
 git checkout develop          # or hotfix
 git pull --ff-only
 git checkout -b feature/261207_order-status-sync
 ```
-
-If the worktree has uncommitted changes on another branch, stop and say so. Do not stash or reset unless the user asks.
 
 ## Release notes
 

@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/useToast';
 import * as botsApi from '@/api/bots';
 import * as strategiesApi from '@/api/strategies';
 import type { Bot as BotType, Strategy } from '@/types/api';
+import { BrokerAppUrlsPanel } from '@/components/trading/AccountBrokerPanel';
 
 const SELECT_CLASS =
   'flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50';
@@ -118,6 +119,14 @@ export default function EditBotPage() {
     >
 
       <KillSwitchBar bot={bot} />
+
+      {accounts.find((account) => String(account.id) === formData.account_id)?.broker_urls && (
+        <div className="mb-4 max-w-lg">
+          <BrokerAppUrlsPanel
+            urls={accounts.find((account) => String(account.id) === formData.account_id)?.broker_urls}
+          />
+        </div>
+      )}
 
       <div className="max-w-lg rounded-lg border border-border bg-card p-6">
         <form onSubmit={handleSubmit} className="space-y-5">

@@ -2,6 +2,16 @@
 
 Newest entry first. Put the next `##` block directly under this paragraph. Do not append at the bottom.
 
+## 2026-12-15 — `feature/261215_account-urls-and-funds` — Upstox app URLs and funds check
+
+The bot pages and the trading account page show the Upstox redirect URL, postback URL, and notifier webhook endpoint. The trading account page can check available funds.
+
+- Migrations: none
+- Restart: web
+- Directories / permissions: none
+- Seeders: none
+- Config (cockpit / bot / trading account): none
+
 ## 2026-12-13 — `feature/261213_telegram-alerts` — Telegram alerts
 
 The users screen can save a mobile number and show the one-time Telegram link. The dashboard shows the morning funds check: available funds, what active bots still need, and any shortfall.

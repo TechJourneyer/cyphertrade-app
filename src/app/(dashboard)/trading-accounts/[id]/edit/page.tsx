@@ -15,6 +15,7 @@ import * as tradingAccountsApi from '@/api/trading-accounts';
 import type { CredentialField } from '@/api/trading-accounts';
 import type { TradingAccount } from '@/types/api';
 import { ToggleSwitch, CredentialInput } from '@/components/forms/trading-account-fields';
+import { AccountFundsCheck, BrokerAppUrlsPanel } from '@/components/trading/AccountBrokerPanel';
 
 // ─── Terminal section ─────────────────────────────────────────────────────────
 
@@ -426,6 +427,14 @@ export default function EditTradingAccountPage() {
 
       {/* Terminal section */}
       <TerminalSection account={account} sandboxEnabled={sandboxEnabled} />
+
+      <BrokerAppUrlsPanel urls={account.broker_urls} />
+
+      <AccountFundsCheck
+        accountId={account.id}
+        appName={account.app_name}
+        fund={account.fund}
+      />
 
       {/* Account form */}
       <div className="max-w-lg rounded-lg border border-border bg-card p-6">

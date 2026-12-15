@@ -12,6 +12,7 @@ import Link from 'next/link';
 import * as botsApi from '@/api/bots';
 import * as strategiesApi from '@/api/strategies';
 import type { Strategy } from '@/types/api';
+import { BrokerAppUrlsPanel } from '@/components/trading/AccountBrokerPanel';
 
 export default function CreateBotPage() {
   const router = useRouter();
@@ -86,6 +87,14 @@ export default function CreateBotPage() {
       description="Set up a new trading bot"
       breadcrumbs={[{ label: 'Bots', href: '/bots' }, { label: 'New Bot' }]}
     >
+
+      {accounts.find((account) => String(account.id) === formData.account_id)?.broker_urls && (
+        <div className="mb-4 max-w-lg">
+          <BrokerAppUrlsPanel
+            urls={accounts.find((account) => String(account.id) === formData.account_id)?.broker_urls}
+          />
+        </div>
+      )}
 
       <div className="max-w-lg rounded-lg border border-border bg-card p-6">
         <form onSubmit={handleSubmit} className="space-y-5">

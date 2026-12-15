@@ -7,6 +7,8 @@ Specialist agents in `.github/agents/` still follow this file: create the branch
 
 ## Branch before the first code edit
 
+Before the first edit, run `git status --short` in each repo you will change. If it prints anything, ask the user to confirm before switching branches, pulling, or creating a branch. Do not stash, reset, commit, or discard those changes unless the user asks. If it prints nothing, check out `develop` (or `hotfix` for a hotfix), pull, then create the branch.
+
 Date is `YYMMDD` in Asia/Kolkata. Slug is lowercase with hyphens.
 
 - Feature: `feature/261207_slug` from `develop` → `develop` → `master`
