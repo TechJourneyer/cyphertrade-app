@@ -278,7 +278,6 @@ export default function EditTradingAccountPage() {
   const [accountName, setAccountName] = useState('')
   const [isActive, setIsActive] = useState(true)
   const [credentials, setCredentials] = useState<Record<string, string>>({})
-  const [clearSandboxToken, setClearSandboxToken] = useState(false)
   const [sandboxChoice, setSandboxChoice] = useState<'0' | '1' | null>(null)
   const [initialised, setInitialised] = useState(false)
   const [credsReady, setCredsReady] = useState(false)
@@ -353,18 +352,12 @@ export default function EditTradingAccountPage() {
     e.preventDefault()
     const payloadCreds: Record<string, string> = {}
     for (const field of credentialFields) {
-      // Sandbox mode edits this token in Terminal Connection, including a blank clear.
-      if (field.name === 'sandboxToken' && sandboxEnabled) continue
+      // Sandbox token is entered in Terminal Connection, and only while sandbox is on.
+      if (field.name === 'sandboxToken') continue
 
       const value = (credentials[field.name] ?? '').trim()
       if (value !== '') {
         payloadCreds[field.name] = value
-        continue
-      }
-
-      // Optional secrets accept an explicit blank and drop the stored value.
-      if (field.name === 'sandboxToken' && clearSandboxToken) {
-        payloadCreds[field.name] = ''
       }
     }
     mutation.mutate({
@@ -493,8 +486,7 @@ export default function EditTradingAccountPage() {
                 </p>
               )}
               {credentialFields.map((field) => {
-                if (field.name === 'sandboxToken' && sandboxEnabled) return null
-                const sandboxTokenEmpty = field.name === 'sandboxToken' && (credentials[field.name] ?? '').trim() === ''
+                if (field.name === 'sandboxToken') return null
                 return (
                   <div key={field.name} className="space-y-1.5">
                     <label className="text-sm font-medium text-foreground">
@@ -512,22 +504,9 @@ export default function EditTradingAccountPage() {
                         if (field.name === 'sandboxEnabled') {
                           setSandboxChoice(v === '1' ? '1' : '0')
                         }
-                        if (field.name === 'sandboxToken' && v.trim() !== '') {
-                          setClearSandboxToken(false)
-                        }
                       }}
                       hasSaved={field.has_value}
                     />
-                    {field.name === 'sandboxToken' && field.has_value && sandboxTokenEmpty && (
-                      <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <input
-                          type="checkbox"
-                          checked={clearSandboxToken}
-                          onChange={(e) => setClearSandboxToken(e.target.checked)}
-                        />
-                        Clear saved sandbox token
-                      </label>
-                    )}
                   </div>
                 )
               })}

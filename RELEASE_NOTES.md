@@ -2,6 +2,16 @@
 
 Newest entry first. Put the next `##` block directly under this paragraph. Do not append at the bottom.
 
+## 2026-12-15 — `bug/261215_sandbox-token-when-off` — Hide sandbox token when sandbox is off
+
+Sandbox Token stays hidden while Sandbox Mode is No. On an existing account the token is entered in Terminal Connection, and only after Sandbox Mode is Yes.
+
+- Migrations: none
+- Restart: web
+- Directories / permissions: none
+- Seeders: none
+- Config (cockpit / bot / trading account): none
+
 ## 2026-12-15 — `feature/261215_account-urls-and-funds` — Upstox app URLs and funds check
 
 The bot pages and the trading account page show the Upstox redirect URL, postback URL, and notifier webhook endpoint. The trading account page can check available funds.

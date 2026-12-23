@@ -34,6 +34,7 @@ export default function CreateTradingAccountPage() {
   if (!hasHydrated) return <PageShell title="New Trading Account" isLoading />
 
   const credentialFields = CREDENTIAL_FIELDS[appName] ?? []
+  const sandboxOn = credentials.sandboxEnabled === '1'
 
   const handleBrokerChange = (broker: string) => {
     setAppName(broker)
@@ -46,11 +47,16 @@ export default function CreateTradingAccountPage() {
     setIsSubmitting(true)
 
     try {
+      const payloadCredentials = { ...credentials }
+      if (payloadCredentials.sandboxEnabled !== '1') {
+        delete payloadCredentials.sandboxToken
+      }
+
       await tradingAccountsApi.create({
         account_name: accountName,
         app_name: appName,
         status: isActive ? 1 : 0,
-        ...(Object.keys(credentials).length > 0 ? { credentials } : {}),
+        ...(Object.keys(payloadCredentials).length > 0 ? { credentials: payloadCredentials } : {}),
       })
       queryClient.invalidateQueries({ queryKey: ['trading-accounts'] })
       router.push('/trading-accounts')
@@ -122,19 +128,22 @@ export default function CreateTradingAccountPage() {
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 Broker Credentials
               </p>
-              {credentialFields.map((field) => (
-                <div key={field.name} className="space-y-1.5">
-                  <label className="text-sm font-medium text-foreground">
-                    {field.label}
-                    {field.required && <span className="text-destructive"> *</span>}
-                  </label>
-                  <CredentialInput
-                    field={field}
-                    value={credentials[field.name] ?? ''}
-                    onChange={(v) => setCredentials((prev) => ({ ...prev, [field.name]: v }))}
-                  />
-                </div>
-              ))}
+              {credentialFields.map((field) => {
+                if (field.name === 'sandboxToken' && !sandboxOn) return null
+                return (
+                  <div key={field.name} className="space-y-1.5">
+                    <label className="text-sm font-medium text-foreground">
+                      {field.label}
+                      {field.required && <span className="text-destructive"> *</span>}
+                    </label>
+                    <CredentialInput
+                      field={field}
+                      value={credentials[field.name] ?? ''}
+                      onChange={(v) => setCredentials((prev) => ({ ...prev, [field.name]: v }))}
+                    />
+                  </div>
+                )
+              })}
             </>
           )}
 
