@@ -7,6 +7,9 @@ What to remember. Where it lives. What breaks if ignored.
 
 ## Notes
 
+### 2026-12-25 — Telegram tests go through the API (`feature/261225_telegram-test-messages`)
+The users screen posts a message type to `/users/{id}/telegram-test`. The browser must not call Telegram, and it must not invent the sample alert text. Delivery uses the chat id the API already bound. A user who is only linked by mobile cannot receive the test.
+
 ### 2026-12-15 — Broker URLs come from the account (`feature/261215_account-urls-and-funds`)
 The bot and trading account pages show `broker_urls` from the trading account. Do not build the redirect, postback, or notifier URL in the browser. "Check available funds" calls the API once when the user asks and updates the stored snapshot. The dashboard still only reads that snapshot.
 

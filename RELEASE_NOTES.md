@@ -2,6 +2,16 @@
 
 Newest entry first. Put the next `##` block directly under this paragraph. Do not append at the bottom.
 
+## 2026-12-25 — `feature/261225_telegram-test-messages` — Telegram test messages
+
+The users screen can send a sample alert or a custom note to a linked user's Telegram.
+
+- Migrations: none
+- Restart: web
+- Directories / permissions: none
+- Seeders: none
+- Config (cockpit / bot / trading account): none
+
 ## 2026-12-15 — `bug/261215_sandbox-token-when-off` — Hide sandbox token when sandbox is off
 
 Sandbox Token stays hidden while Sandbox Mode is No. On an existing account the token is entered in Terminal Connection, and only after Sandbox Mode is Yes.

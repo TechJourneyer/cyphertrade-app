@@ -1,5 +1,5 @@
 import { apiGet, apiList, apiPost, apiPatch } from './client'
-import type { User, PaginationMeta, TelegramLink } from '@/types/api'
+import type { User, PaginationMeta, TelegramLink, TelegramTestMessageType, TelegramTestResult } from '@/types/api'
 
 export interface CreateUserPayload {
   name: string
@@ -46,4 +46,11 @@ export async function update(id: number, payload: UpdateUserPayload): Promise<Us
 
 export async function createTelegramLink(id: number): Promise<TelegramLink> {
   return apiPost<TelegramLink>(`/users/${id}/telegram-link`)
+}
+
+export async function sendTelegramTest(
+  id: number,
+  payload: { type: TelegramTestMessageType; message?: string },
+): Promise<TelegramTestResult> {
+  return apiPost<TelegramTestResult>(`/users/${id}/telegram-test`, payload)
 }

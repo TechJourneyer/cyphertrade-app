@@ -370,6 +370,21 @@ export interface TelegramLink {
   expires_at: string
 }
 
+export type TelegramTestMessageType =
+  | 'test'
+  | 'morning_digest'
+  | 'trade_initiated'
+  | 'order_placed'
+  | 'order_rejected'
+  | 'square_off_failed'
+  | 'ops_alert'
+  | 'custom'
+
+export interface TelegramTestResult {
+  type: TelegramTestMessageType
+  text: string
+}
+
 // ─── Roles & Permissions ──────────────────────────────────────────────────────
 
 export interface Role {

@@ -7,11 +7,23 @@ import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/forms/Select';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import * as usersApi from '@/api/users';
-import type { TelegramLink, User } from '@/types/api';
+import type { TelegramLink, TelegramTestMessageType, User } from '@/types/api';
 import { AxiosError } from 'axios';
+
+const TELEGRAM_TEST_OPTIONS: { value: TelegramTestMessageType; label: string }[] = [
+  { value: 'test', label: 'Simple test' },
+  { value: 'morning_digest', label: 'Morning check' },
+  { value: 'trade_initiated', label: 'Trade initiated' },
+  { value: 'order_placed', label: 'Order placed' },
+  { value: 'order_rejected', label: 'Order rejected' },
+  { value: 'square_off_failed', label: 'Square-off failed' },
+  { value: 'ops_alert', label: 'Ops alert' },
+  { value: 'custom', label: 'Custom message' },
+];
 
 export default function UsersPage() {
   const { hasHydrated, hasRole } = useAuth();
@@ -23,6 +35,8 @@ export default function UsersPage() {
   const [selected, setSelected] = useState<User | null>(null);
   const [mobile, setMobile] = useState('');
   const [link, setLink] = useState<TelegramLink | null>(null);
+  const [testType, setTestType] = useState<TelegramTestMessageType>('test');
+  const [testMessage, setTestMessage] = useState('');
 
   const { data, isLoading } = useQuery({
     queryKey: ['users', page, sortBy, sortOrder],
@@ -52,6 +66,19 @@ export default function UsersPage() {
     },
     onError: (error: unknown) => {
       toast({ title: 'Could not create the Telegram link', description: errorMessage(error), variant: 'destructive' });
+    },
+  });
+
+  const sendTest = useMutation({
+    mutationFn: () => usersApi.sendTelegramTest(selected!.id, {
+      type: testType,
+      message: testType === 'custom' ? testMessage.trim() : undefined,
+    }),
+    onSuccess: () => {
+      toast({ title: 'Telegram test sent', description: `Check ${selected?.name ?? 'the user'}'s Telegram.` });
+    },
+    onError: (error: unknown) => {
+      toast({ title: 'Could not send the Telegram test', description: errorMessage(error), variant: 'destructive' });
     },
   });
 
@@ -89,6 +116,8 @@ export default function UsersPage() {
             setSelected(row);
             setMobile(row.mobile ?? '');
             setLink(null);
+            setTestType('test');
+            setTestMessage('');
           }}
         >
           Alerts
@@ -169,6 +198,44 @@ export default function UsersPage() {
               )}
             </p>
           )}
+          <div className="mt-4 max-w-sm space-y-3 border-t border-border pt-4">
+            <p className="text-sm font-medium text-foreground">Send a test message</p>
+            <p className="text-xs text-muted-foreground">
+              Sends now to this user&apos;s Telegram. Sample alerts are labelled as tests.
+            </p>
+            <Select
+              id="telegram-test-type"
+              label="Message"
+              value={testType}
+              options={TELEGRAM_TEST_OPTIONS}
+              disabled={!selected.telegram_linked || sendTest.isPending}
+              onChange={(event) => setTestType(event.target.value as TelegramTestMessageType)}
+            />
+            {testType === 'custom' && (
+              <div className="space-y-2">
+                <Label htmlFor="telegram-test-message">Custom message</Label>
+                <textarea
+                  id="telegram-test-message"
+                  value={testMessage}
+                  onChange={(event) => setTestMessage(event.target.value)}
+                  maxLength={4096}
+                  rows={4}
+                  disabled={!selected.telegram_linked || sendTest.isPending}
+                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  placeholder="Type the message to send"
+                />
+              </div>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!selected.telegram_linked || sendTest.isPending || (testType === 'custom' && testMessage.trim() === '')}
+              onClick={() => sendTest.mutate()}
+            >
+              {sendTest.isPending ? 'Sending…' : 'Send test message'}
+            </Button>
+          </div>
         </form>
       )}
     </PageShell>
@@ -178,8 +245,8 @@ export default function UsersPage() {
 function errorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
     const data = error.response?.data as { message?: string; errors?: Record<string, string[]> } | undefined;
-    const mobile = data?.errors?.mobile?.[0];
-    if (mobile) return mobile;
+    const firstError = data?.errors ? Object.values(data.errors).flat()[0] : undefined;
+    if (firstError) return firstError;
     if (data?.message) return data.message;
   }
   return 'Try again.';
