@@ -51,6 +51,15 @@ export function TradingAccountCard({ account }: TradingAccountCardProps) {
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3 pb-4">
+        {account.owner && (
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-muted-foreground">Owner</span>
+            <span className="ml-auto font-medium text-foreground truncate max-w-[140px]">
+              {account.owner.name}
+            </span>
+          </div>
+        )}
+
         {/* Terminal / Token status */}
         <div className="flex items-center gap-2 text-xs">
           <TerminalStatusIcon isOn={account.is_terminal_on} />
@@ -81,8 +90,15 @@ export function TradingAccountCard({ account }: TradingAccountCardProps) {
         </div>
       </CardContent>
 
-      <CardFooter className="mt-auto pt-0">
-        <Link href={`/trading-accounts/${account.id}/edit`} className="w-full">
+      <CardFooter className="mt-auto flex gap-2 pt-0">
+        {!account.is_terminal_on && (
+          <Link href={`/trading-accounts/${account.id}/edit`} className="flex-1">
+            <Button size="sm" className="w-full text-xs">
+              Connect
+            </Button>
+          </Link>
+        )}
+        <Link href={`/trading-accounts/${account.id}/edit`} className="flex-1">
           <Button
             variant="outline"
             size="sm"

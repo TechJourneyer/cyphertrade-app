@@ -1,6 +1,6 @@
 'use client'
 
-import { LogOut, User, Settings, Bell, ChevronsUpDown, Plus, PencilLine, Menu } from 'lucide-react'
+import { LogOut, User, Settings, ChevronsUpDown, Plus, PencilLine, Menu } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useTradingAccount } from '@/hooks/useTradingAccount'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -187,14 +187,6 @@ export function Topbar({ className, onOpenMenu }: TopbarProps) {
 
       {/* Right — Notifications + User */}
       <div className="flex items-center gap-2">
-        {/* Notification stub */}
-        <button
-          className="relative flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-ring"
-          aria-label="Notifications"
-        >
-          <Bell className="h-4 w-4" />
-        </button>
-
         {/* User menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -225,13 +217,11 @@ export function Topbar({ className, onOpenMenu }: TopbarProps) {
               {user?.email ?? 'Account'}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <User />
-              Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Settings />
-              Settings
+            <DropdownMenuItem asChild>
+              <Link href="/profile" className="flex items-center gap-2">
+                <User />
+                Profile
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem

@@ -26,6 +26,8 @@ import {
   ScrollText,
   ListChecks,
   SlidersHorizontal,
+  Building2,
+  UserRound,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { env } from '@/lib/env'
@@ -54,12 +56,14 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Dashboard',  href: '/dashboard',         icon: LayoutDashboard },
       { label: 'Setup',      href: '/dashboard#setup',   icon: ListChecks },
+      { label: 'Profile',    href: '/profile',           icon: UserRound },
     ],
   },
   {
     title: 'Trading',
     items: [
       { label: 'Bots',             href: '/bots',             icon: Bot },
+      { label: 'Accounts',         href: '/trading-accounts', icon: Building2 },
       { label: 'Orders',           href: '/orders',           icon: ClipboardList },
       { label: 'Trades',           href: '/trades',           icon: TrendingUp },
     ],
@@ -88,6 +92,10 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'Index files', href: '/market/indices', icon: Table2, role: 'admin' },
       { label: 'Analytics token', href: '/admin/analytics-token', icon: KeyRound, role: 'admin' },
       { label: 'API requests', href: '/admin/api-requests', icon: ScrollText, role: 'admin' },
+      { label: 'Session', href: '/admin/session', icon: Activity, role: 'admin' },
+      { label: 'Explain day', href: '/admin/explain-day', icon: ScanLine, role: 'admin' },
+      { label: 'Failed jobs', href: '/admin/failed-jobs', icon: Gauge, role: 'admin' },
+      { label: 'All accounts', href: '/admin/accounts', icon: Building2, role: 'admin' },
       ...(env.adminerUrl
         ? [{ label: 'Adminer', href: env.adminerUrl, icon: Database, role: 'admin', external: true }]
         : []),

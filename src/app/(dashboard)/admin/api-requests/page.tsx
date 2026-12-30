@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { PageShell } from '@/components/layout/PageShell'
 import { useAuth } from '@/hooks/useAuth'
 import * as apiRequestsApi from '@/api/tradingApiRequests'
+import * as adminOpsApi from '@/api/admin-ops'
 import { formatWhen } from '@/lib/utils'
 import type { TradingApiRequestLog } from '@/types/api'
 
@@ -64,10 +65,22 @@ export default function ApiRequestsPage() {
   const [status, setStatus] = useState('')
   const [date, setDate] = useState('')
   const [endpoint, setEndpoint] = useState('')
+  const [accountId, setAccountId] = useState('')
+
+  const accountsQuery = useQuery({
+    queryKey: ['admin-accounts', 'api-requests'],
+    queryFn: () => adminOpsApi.listAdminAccounts(),
+    enabled: hasHydrated && hasRole('admin'),
+  })
 
   const { data, isLoading } = useQuery({
-    queryKey: ['trading-api-requests', page, status, date, endpoint],
-    queryFn: () => apiRequestsApi.list(page, 20, { status, date, endpoint }),
+    queryKey: ['trading-api-requests', page, status, date, endpoint, accountId],
+    queryFn: () => apiRequestsApi.list(page, 20, {
+      status,
+      date,
+      endpoint,
+      account_id: accountId ? Number(accountId) : undefined,
+    }),
     enabled: hasHydrated && hasRole('admin'),
   })
 
@@ -88,7 +101,23 @@ export default function ApiRequestsPage() {
       title="API requests"
       description="Broker calls that change an order or sign in. Quotes and other frequent calls are not stored."
     >
-      <div className="mb-4 grid gap-3 md:grid-cols-3">
+      <div className="mb-4 grid gap-3 md:grid-cols-4">
+        <select
+          value={accountId}
+          aria-label="Account"
+          onChange={(event) => {
+            setPage(1)
+            setAccountId(event.target.value)
+          }}
+          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="">All accounts</option>
+          {(accountsQuery.data ?? []).map((account) => (
+            <option key={account.id} value={String(account.id)}>
+              {account.owner?.name ? `${account.owner.name} · ` : ''}{account.account_name}
+            </option>
+          ))}
+        </select>
         <select
           value={status}
           aria-label="Status"

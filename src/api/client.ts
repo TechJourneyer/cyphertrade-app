@@ -37,14 +37,26 @@ apiClient.interceptors.request.use(
 // ─── Response interceptor — handle 401 globally ───────────────────────────────
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     if (error.response?.status === 401 && typeof window !== 'undefined') {
       // Clear persisted auth and redirect
       localStorage.removeItem('ct-auth')
       window.location.href = '/login'
     }
 
-    const data = error.response?.data as
+    let payload: unknown = error.response?.data
+    if (typeof Blob !== 'undefined' && payload instanceof Blob) {
+      try {
+        payload = JSON.parse(await payload.text()) as unknown
+        if (error.response) {
+          error.response.data = payload
+        }
+      } catch {
+        payload = undefined
+      }
+    }
+
+    const data = payload as
       | { message?: string; errors?: Record<string, Array<string | string[]>> }
       | undefined
     const firstError = data?.errors
@@ -125,6 +137,40 @@ export async function apiPut<T>(path: string, body?: unknown): Promise<T> {
 export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
   const res = await apiClient.patch<{ data: T }>(path, body)
   return res.data.data
+}
+
+export async function apiDownload(
+  path: string,
+  params: object | undefined,
+  filename: string,
+): Promise<{ truncated: boolean; limit: number }> {
+  const res = await apiClient.get(path, { params, responseType: 'blob' })
+  const blob = res.data as Blob
+  const contentType = String(res.headers['content-type'] ?? blob.type ?? '')
+  if (contentType.includes('application/json')) {
+    let message = 'Could not export the file.'
+    try {
+      const parsed = JSON.parse(await blob.text()) as { message?: string }
+      if (typeof parsed.message === 'string' && parsed.message !== '') {
+        message = parsed.message
+      }
+    } catch {
+      // Keep the fallback message when the error body is not JSON.
+    }
+    throw new Error(message)
+  }
+
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+
+  return {
+    truncated: String(res.headers['x-export-truncated'] ?? '') === '1',
+    limit: Number(res.headers['x-export-limit'] ?? 2000) || 2000,
+  }
 }
 
 export async function apiDelete<T = void>(path: string): Promise<T> {

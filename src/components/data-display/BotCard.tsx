@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/data-display/StatusBadge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/hooks/useToast'
+import { useAuth } from '@/hooks/useAuth'
 import * as botsApi from '@/api/bots'
 import type { Bot as BotType } from '@/types/api'
 
@@ -18,9 +19,16 @@ export function BotCard({ bot }: BotCardProps) {
   const statusLabel = isActive ? 'active' : 'paused'
   const queryClient = useQueryClient()
   const { toast } = useToast()
+  const { user } = useAuth()
+  const isOwner = user?.id === bot.user_id
 
   const toggle = useMutation({
-    mutationFn: () => (isActive ? botsApi.pause(bot.id) : botsApi.resume(bot.id)),
+    mutationFn: () => {
+      if (isActive && !window.confirm(`Pause ${bot.name}? New entries stop. Open positions still monitor until square-off.`)) {
+        return Promise.reject(new Error('cancelled'))
+      }
+      return isActive ? botsApi.pause(bot.id) : botsApi.resume(bot.id)
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bots'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
@@ -32,10 +40,26 @@ export function BotCard({ bot }: BotCardProps) {
       })
     },
     onError: (err: Error) => {
+      if (err.message === 'cancelled') return
       toast({
         variant: 'destructive',
         title: isActive ? 'Could not pause bot' : 'Could not resume bot',
         description: err.message || 'Could not update bot status.',
+      })
+    },
+  })
+
+  const remove = useMutation({
+    mutationFn: () => botsApi.destroy(bot.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['bots'] })
+      toast({ title: 'Bot deleted' })
+    },
+    onError: (err: Error) => {
+      toast({
+        variant: 'destructive',
+        title: 'Could not delete bot',
+        description: err.message || 'Pause the bot and keep bots that already have trades.',
       })
     },
   })
@@ -64,6 +88,15 @@ export function BotCard({ bot }: BotCardProps) {
             {bot.strategy?.name ?? <span className="text-muted-foreground italic">None</span>}
           </span>
         </div>
+
+        {user?.roles.includes('admin') && bot.owner && (
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-muted-foreground">Owner</span>
+            <span className="ml-auto font-medium text-foreground truncate max-w-[140px]">
+              {bot.owner.name}
+            </span>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 text-xs">
           <Wallet className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -103,16 +136,34 @@ export function BotCard({ bot }: BotCardProps) {
           {isActive ? <Pause size={13} /> : <Play size={13} />}
           {isActive ? 'Pause' : 'Resume'}
         </Button>
-        <Link href={`/bots/${bot.id}/edit`} className="flex-1">
+        {isOwner && (
+          <Link href={`/bots/${bot.id}/edit`} className="flex-1">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full gap-1.5 text-xs transition-colors group-hover:border-primary/50 group-hover:text-primary"
+            >
+              <Pencil size={13} />
+              Edit
+            </Button>
+          </Link>
+        )}
+        {isOwner && !isActive && (
           <Button
+            type="button"
             variant="outline"
             size="sm"
-            className="w-full gap-1.5 text-xs transition-colors group-hover:border-primary/50 group-hover:text-primary"
+            className="text-xs"
+            loading={remove.isPending}
+            onClick={() => {
+              if (window.confirm(`Delete ${bot.name}? This only works if the bot has no trades.`)) {
+                remove.mutate()
+              }
+            }}
           >
-            <Pencil size={13} />
-            Edit
+            Delete
           </Button>
-        </Link>
+        )}
       </CardFooter>
     </Card>
   )

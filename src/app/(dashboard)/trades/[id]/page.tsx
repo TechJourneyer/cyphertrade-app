@@ -53,7 +53,8 @@ const orderColumns: DataTableColumn<Order>[] = [
 export default function TradeDetailPage() {
   const params = useParams<{ id: string }>()
   const id = Number(params.id)
-  const { hasHydrated } = useAuth()
+  const { hasHydrated, hasRole } = useAuth()
+  const isAdmin = hasRole('admin')
   const enabled = hasHydrated && Number.isFinite(id)
 
   const tradeQuery = useQuery({
@@ -100,6 +101,8 @@ export default function TradeDetailPage() {
           </Fact>
           <Fact label="Strategy">{trade.strategy_name ?? '—'}</Fact>
           <Fact label="Bot">{trade.bot?.name ?? '—'}</Fact>
+          <Fact label="Account">{trade.account?.account_name ?? '—'}</Fact>
+          {isAdmin && <Fact label="Owner">{trade.owner?.name ?? '—'}</Fact>}
           <Fact label="Quantity">{trade.quantity}</Fact>
           <Fact label="Entry target">{formatCurrency(trade.entry_target)}</Fact>
           <Fact label="Stop loss">{formatCurrency(trade.stop_loss)}</Fact>

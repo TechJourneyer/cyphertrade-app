@@ -28,6 +28,8 @@ export interface AuthUser {
   email:      string
   roles:      string[]
   permissions: string[]
+  mobile?:    string | null
+  telegram_linked?: boolean
   created_at: string
 }
 
@@ -76,6 +78,15 @@ export interface DashboardData {
   }>
   day_strip: { signals: number; pending: number; open: number; rejected: number; failed_jobs: number }
   session_trades: SessionTrade[]
+  recent_activity: Array<{
+    kind: 'trade' | 'order'
+    id: number
+    trade_id?: number | null
+    symbol: string | null
+    label: string | null
+    pnl: number | null
+    at: string | null
+  }>
   sync_alerts: Array<{ name: string; last_success_at: string | null; stale: boolean }>
 }
 
@@ -105,8 +116,9 @@ export interface Bot {
   id:                  number
   name:                string
   status:              BotStatus
-  strategy_id:         number | null
+  strategy_id:         number | string | null
   account_id:          number | null
+  locks_strategy_and_account?: boolean
   per_trade_limit:     number
   max_investment_limit: number
   strategy: {
@@ -118,6 +130,12 @@ export interface Bot {
     id:           number
     account_name: string
     app_name:     string
+  } | null
+  user_id?: number
+  owner?: {
+    id: number
+    name: string
+    email: string
   } | null
   created_at: string
   updated_at: string
@@ -143,14 +161,16 @@ export interface TradingAccountFundSnapshot {
 
 export interface TradingAccount {
   id:               number
+  user_id?:         number
+  owner?:           { id: number; name: string; email: string } | null
   account_name:     string
   app_name:         string
   asset_class:      string | null
   status:           string
   auth_status:      string
   is_terminal_on:   boolean
-  sandbox_enabled:  boolean
-  has_sandbox_token: boolean
+  sandbox_enabled?: boolean
+  has_sandbox_token?: boolean
   broker_urls?:     BrokerAppUrls | null
   fund?:            TradingAccountFundSnapshot | null
   expiry_time:      string | null
@@ -171,6 +191,9 @@ export interface OrderTradeSummary {
   status:         string | null
   status_label:   string | null
   strategy_name:  string | null
+  bot?: { id: number; name: string } | null
+  account?: { id: number; account_name: string } | null
+  owner?: { id: number; name: string; email: string } | null
 }
 
 export interface TradingApiRequestLog {
@@ -275,6 +298,15 @@ export interface Trade {
   bot: {
     id:   number
     name: string
+  } | null
+  account?: {
+    id: number
+    account_name: string
+  } | null
+  owner?: {
+    id: number
+    name: string
+    email: string
   } | null
   instrument: {
     id:             number

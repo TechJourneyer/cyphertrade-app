@@ -86,28 +86,35 @@ export default function DashboardPage() {
     staleTime: 30_000,
   })
 
+  const isAdmin = hasRole('admin')
   const { data: botsResponse } = useQuery({
-    queryKey: ['bots', 'kill-switch', activeAccountId],
-    queryFn: () => botsApi.list(1, 50, { account_id: activeAccountId ?? undefined }),
-    enabled: hasAccounts || isAllAccounts,
+    queryKey: ['bots', 'kill-switch', isAdmin ? 'all' : activeAccountId],
+    queryFn: () => botsApi.list(1, 50, isAdmin ? undefined : { account_id: activeAccountId ?? undefined }),
+    enabled: isAdmin || hasAccounts || isAllAccounts,
     staleTime: 15_000,
   })
 
   const bots: BotType[] = botsResponse?.data ?? []
 
   const toggleBot = useMutation({
-    mutationFn: (bot: BotType) => (bot.status === 1 ? botsApi.pause(bot.id) : botsApi.resume(bot.id)),
+    mutationFn: (bot: BotType) => {
+      if (bot.status === 1 && !window.confirm(`Pause ${bot.name}? New entries stop. Open positions still monitor until square-off.`)) {
+        return Promise.reject(new Error('cancelled'))
+      }
+      return bot.status === 1 ? botsApi.pause(bot.id) : botsApi.resume(bot.id)
+    },
     onSuccess: (_data, bot) => {
       queryClient.invalidateQueries({ queryKey: ['bots'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       toast({
         title: bot.status === 1 ? 'Bot paused' : 'Bot resumed',
         description: bot.status === 1
-          ? 'New entries and initiate trades are stopped.'
-          : 'Bot is active again.',
+          ? 'New entries and initiate trades are stopped. Open positions still monitor until square-off.'
+          : 'Only one bot can be active for this user. Initiate and entry crons will run again.',
       })
     },
     onError: (err: Error, bot) => {
+      if (err.message === 'cancelled') return
       toast({
         variant: 'destructive',
         title: bot.status === 1 ? 'Could not pause bot' : 'Could not resume bot',
@@ -238,6 +245,11 @@ export default function DashboardPage() {
             Latest: {data?.last_failed_job ?? 'unknown'}
             {data?.last_failed_at ? ` at ${new Date(data.last_failed_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : ''}
           </p>
+          {hasRole('admin') && (
+            <Link href="/admin/failed-jobs" className="mt-2 inline-flex text-xs font-medium text-destructive underline-offset-2 hover:underline">
+              Open failed jobs
+            </Link>
+          )}
         </div>
       )}
 
@@ -464,10 +476,35 @@ export default function DashboardPage() {
                 <Skeleton key={i} className="h-8 w-full" />
               ))}
             </div>
-          ) : (
+          ) : (data?.recent_activity?.length ?? 0) === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Recent orders and trade activity will appear here.
+              No recent trades or orders yet.
             </p>
+          ) : (
+            <div className="space-y-2">
+              {(data?.recent_activity ?? []).map((item) => (
+                <Link
+                  key={`${item.kind}-${item.id}`}
+                  href={item.kind === 'trade' ? `/trades/${item.id}` : `/orders/${item.id}`}
+                  className="flex items-center justify-between gap-3 rounded bg-surface-2 p-2 text-sm hover:bg-secondary"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{item.symbol ?? item.kind}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {item.kind} · {item.label ?? '—'}
+                    </p>
+                  </div>
+                  <div className="text-right text-xs text-muted-foreground">
+                    {item.pnl != null && (
+                      <p className={`font-mono ${item.pnl >= 0 ? 'text-gain' : 'text-loss'}`}>
+                        {formatCurrency(item.pnl)}
+                      </p>
+                    )}
+                    {item.at ? new Date(item.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}
+                  </div>
+                </Link>
+              ))}
+            </div>
           )}
         </div>
       </div>

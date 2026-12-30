@@ -22,7 +22,7 @@ export default function EditBotPage() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const botId = parseInt(params.id, 10);
-  const { hasHydrated } = useAuth();
+  const { hasHydrated, user } = useAuth();
   const { accounts, isLoading: accountsLoading } = useTradingAccount();
   const queryClient = useQueryClient();
 
@@ -32,7 +32,6 @@ export default function EditBotPage() {
     account_id: '',
     per_trade_limit: '',
     max_investment_limit: '',
-    status: 0 as 0 | 1,
   });
   const [error, setError] = useState('');
 
@@ -50,19 +49,25 @@ export default function EditBotPage() {
 
   const bot = botResponse;
   const strategies: Strategy[] = strategiesData ?? [];
+  const locksStrategyAndAccount = Boolean(bot?.locks_strategy_and_account);
 
   // Prefill form once bot data is available
   useEffect(() => {
     if (!bot) return;
+    const matchedStrategy = (strategiesData ?? []).find(
+      (strategy) =>
+        String(strategy.id) === String(bot.strategy_id) ||
+        strategy.code === String(bot.strategy_id) ||
+        strategy.id === bot.strategy?.id,
+    );
     setFormData({
       name: bot.name ?? '',
-      strategy_id: bot.strategy_id ? String(bot.strategy_id) : '',
+      strategy_id: matchedStrategy ? String(matchedStrategy.id) : (bot.strategy?.id ? String(bot.strategy.id) : ''),
       account_id: bot.account_id ? String(bot.account_id) : '',
       per_trade_limit: bot.per_trade_limit ? String(bot.per_trade_limit) : '',
       max_investment_limit: bot.max_investment_limit ? String(bot.max_investment_limit) : '',
-      status: bot.status === 1 ? 1 : 0,
     });
-  }, [bot]);
+  }, [bot, strategiesData]);
 
   const mutation = useMutation({
     mutationFn: (payload: Parameters<typeof botsApi.update>[1]) =>
@@ -79,14 +84,16 @@ export default function EditBotPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    mutation.mutate({
+    const payload: Parameters<typeof botsApi.update>[1] = {
       name: formData.name,
-      strategy_id: parseInt(formData.strategy_id, 10),
-      account_id: parseInt(formData.account_id, 10),
       per_trade_limit: parseFloat(formData.per_trade_limit),
       max_investment_limit: parseFloat(formData.max_investment_limit),
-      status: formData.status,
-    } as Parameters<typeof botsApi.update>[1]);
+    };
+    if (!locksStrategyAndAccount) {
+      payload.strategy_id = parseInt(formData.strategy_id, 10);
+      payload.account_id = parseInt(formData.account_id, 10);
+    }
+    mutation.mutate(payload);
   };
 
   const isLoading = !hasHydrated || botLoading || strategiesLoading || accountsLoading;
@@ -100,6 +107,19 @@ export default function EditBotPage() {
       <PageShell title="Edit Bot" description="Bot not found">
         <p className="text-sm text-muted-foreground">
           The bot you are looking for does not exist.{' '}
+          <Link href="/bots" className="text-primary underline underline-offset-2">
+            Back to Bots
+          </Link>
+        </p>
+      </PageShell>
+    );
+  }
+
+  if (user?.id !== bot.user_id) {
+    return (
+      <PageShell title="Edit Bot" description="Only the owner can edit this bot">
+        <p className="text-sm text-muted-foreground">
+          Pause or resume this bot from the bots list. Strategy, account, and limits stay with the owner.{' '}
           <Link href="/bots" className="text-primary underline underline-offset-2">
             Back to Bots
           </Link>
@@ -145,21 +165,6 @@ export default function EditBotPage() {
             />
           </div>
 
-          {/* Status */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">Status</label>
-            <select
-              value={formData.status}
-              onChange={(e) =>
-                setFormData({ ...formData, status: parseInt(e.target.value, 10) as 0 | 1 })
-              }
-              className={SELECT_CLASS}
-            >
-              <option value="1">Active</option>
-              <option value="0">Inactive</option>
-            </select>
-          </div>
-
           {/* Strategy */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-foreground">
@@ -167,6 +172,7 @@ export default function EditBotPage() {
             </label>
             <select
               required
+              disabled={locksStrategyAndAccount}
               value={formData.strategy_id}
               onChange={(e) => setFormData({ ...formData, strategy_id: e.target.value })}
               className={SELECT_CLASS}
@@ -176,6 +182,11 @@ export default function EditBotPage() {
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
             </select>
+            {locksStrategyAndAccount && (
+              <p className="text-xs text-muted-foreground">
+                Strategy and account stay locked while this bot still has open trades.
+              </p>
+            )}
           </div>
 
           {/* Trading Account */}
@@ -185,6 +196,7 @@ export default function EditBotPage() {
             </label>
             <select
               required
+              disabled={locksStrategyAndAccount}
               value={formData.account_id}
               onChange={(e) => setFormData({ ...formData, account_id: e.target.value })}
               className={SELECT_CLASS}
@@ -254,18 +266,24 @@ function KillSwitchBar({ bot }: { bot: BotType }) {
   const { toast } = useToast()
 
   const toggle = useMutation({
-    mutationFn: () => (isActive ? botsApi.pause(bot.id) : botsApi.resume(bot.id)),
+    mutationFn: () => {
+      if (isActive && !window.confirm(`Pause ${bot.name}? New entries stop. Open positions still monitor until square-off.`)) {
+        return Promise.reject(new Error('cancelled'))
+      }
+      return isActive ? botsApi.pause(bot.id) : botsApi.resume(bot.id)
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bots'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       toast({
         title: isActive ? 'Bot paused' : 'Bot resumed',
         description: isActive
-          ? 'New entries and initiate trades are stopped.'
-          : 'Bot is active again.',
+          ? 'New entries and initiate trades are stopped. Open positions still monitor until square-off.'
+          : 'Only one bot can be active for this user.',
       })
     },
     onError: (err: Error) => {
+      if (err.message === 'cancelled') return
       toast({
         variant: 'destructive',
         title: isActive ? 'Could not pause bot' : 'Could not resume bot',
@@ -280,7 +298,7 @@ function KillSwitchBar({ bot }: { bot: BotType }) {
         {isActive ? 'Bot is live' : 'Bot is paused'}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        Pause stops initiate and new entry orders immediately. Open positions still monitor and square off.
+        Pause stops initiate and new entry orders immediately. Open positions still monitor and square off. Only one bot can be active for this user.
       </p>
       <Button
         type="button"

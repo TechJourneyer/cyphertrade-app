@@ -2,6 +2,16 @@
 
 Newest entry first. Put the next `##` block directly under this paragraph. Do not append at the bottom.
 
+## 2026-12-30 — `feature/261230_admin-ops-convenience` — Owner labels, profile, and admin session screens
+
+Admin trade, order, and bot lists show the owner and can filter by user. Those admin lists ignore the personal account switcher so another user's rows stay visible. Logout clears the cached account list and the selected account, so the next sign-in does not inherit the previous user's account. Traders get Accounts in the sidebar, Connect on a disconnected account, Profile for Telegram and password, recent dashboard activity, and CSV export. Admins get Session, Explain day, Failed jobs, and a read-only All accounts view. Bot pause stays on the pause button, and Edit Bot is owner-only. Edit Bot disables strategy and account while the API reports an open trade, and it does not send those fields on save.
+
+- Migrations: none
+- Restart: web
+- Directories / permissions: none
+- Seeders: none
+- Config (cockpit / bot / trading account): none
+
 ## 2026-12-30 — `feature/261230_one-active-bot-per-user` — Show the API reason when resume fails
 
 Pause and resume now show the API message, such as asking to pause the current bot first, instead of a raw 422 status.

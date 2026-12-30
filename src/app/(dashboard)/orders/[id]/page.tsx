@@ -27,7 +27,8 @@ function money(value: number | null | undefined): string {
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>()
   const id = Number(params.id)
-  const { hasHydrated } = useAuth()
+  const { hasHydrated, hasRole } = useAuth()
+  const isAdmin = hasRole('admin')
   const enabled = hasHydrated && Number.isFinite(id)
 
   const orderQuery = useQuery({
@@ -86,6 +87,9 @@ export default function OrderDetailPage() {
           <Fact label="Broker order">{order.broker_order_id ?? '—'}</Fact>
           <Fact label="Order date">{order.order_date ?? '—'}</Fact>
           <Fact label="Executed at">{formatWhen(order.executed_timestamp)}</Fact>
+          <Fact label="Account">{order.trade?.account?.account_name ?? '—'}</Fact>
+          <Fact label="Bot">{order.trade?.bot?.name ?? '—'}</Fact>
+          {isAdmin && <Fact label="Owner">{order.trade?.owner?.name ?? '—'}</Fact>}
           <Fact label="Trade">
             {order.trade_id != null ? (
               <Link href={`/trades/${order.trade_id}`} className="font-medium text-primary hover:underline">

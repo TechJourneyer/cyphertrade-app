@@ -1,4 +1,4 @@
-import { apiGet, apiList } from './client'
+import { apiDownload, apiGet, apiList } from './client'
 import type { ActivityLog, Order, PaginationMeta } from '@/types/api'
 
 export interface OrdersListResponse {
@@ -10,6 +10,7 @@ export interface OrderFilters {
   status?: string
   bot_id?: number
   account_id?: number
+  user_id?: number
   symbol?: string
   date?: string
   date_from?: string
@@ -35,4 +36,8 @@ export async function get(id: number): Promise<Order> {
  */
 export async function logs(id: number): Promise<ActivityLog[]> {
   return apiGet<ActivityLog[]>(`/orders/${id}/logs`)
+}
+
+export async function exportCsv(filters?: OrderFilters): Promise<{ truncated: boolean; limit: number }> {
+  return apiDownload('/orders/export', filters, 'orders.csv')
 }

@@ -8,13 +8,13 @@ import { useAuth } from '@/hooks/useAuth'
 import type { TradingAccount } from '@/types/api'
 
 export function useTradingAccount() {
-  const { hasHydrated } = useAuth()
+  const { hasHydrated, user } = useAuth()
   const { activeAccountId, setActiveAccountId } = useTradingAccountStore()
 
   const { data: rawData, isLoading } = useQuery({
-    queryKey: ['trading-accounts', 'all'],
+    queryKey: ['trading-accounts', 'all', user?.id],
     queryFn: () => tradingAccountsApi.list(1, 100),
-    enabled: hasHydrated,
+    enabled: hasHydrated && user?.id != null,
     staleTime: 60_000,
   })
 

@@ -5,6 +5,7 @@ export interface TradingApiRequestFilters {
   status?: string
   date?: string
   endpoint?: string
+  account_id?: number
 }
 
 export function list(page = 1, perPage = 20, filters: TradingApiRequestFilters = {}) {
@@ -14,6 +15,7 @@ export function list(page = 1, perPage = 20, filters: TradingApiRequestFilters =
     status: filters.status || undefined,
     date: filters.date || undefined,
     endpoint: filters.endpoint || undefined,
+    account_id: filters.account_id,
   })
 }
 

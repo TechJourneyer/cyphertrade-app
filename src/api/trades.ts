@@ -1,4 +1,4 @@
-import { apiGet, apiList } from './client'
+import { apiDownload, apiGet, apiList } from './client'
 import type { ActivityLog, Trade, PaginationMeta } from '@/types/api'
 
 export interface TradesListResponse {
@@ -6,6 +6,8 @@ export interface TradesListResponse {
   meta: PaginationMeta & {
     today_trades?: number
     today_pnl?: number
+    range_trades?: number
+    range_pnl?: number
     attention_count?: number
   }
 }
@@ -14,6 +16,7 @@ export interface TradeFilters {
   status?: string
   bot_id?: number
   account_id?: number
+  user_id?: number
   signal?: string
   symbol?: string
   date?: string
@@ -40,4 +43,8 @@ export async function get(id: number): Promise<Trade> {
  */
 export async function logs(id: number): Promise<ActivityLog[]> {
   return apiGet<ActivityLog[]>(`/trades/${id}/logs`)
+}
+
+export async function exportCsv(filters?: TradeFilters): Promise<{ truncated: boolean; limit: number }> {
+  return apiDownload('/trades/export', filters, 'trades.csv')
 }

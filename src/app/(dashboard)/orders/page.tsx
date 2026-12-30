@@ -7,8 +7,11 @@ import { DataTable, DataTableColumn } from '@/components/data-display/DataTable'
 import { PageShell } from '@/components/layout/PageShell';
 import { StatusBadge } from '@/components/data-display/StatusBadge';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { AdminUserFilter } from '@/components/forms/AdminUserFilter';
 import { useAuth } from '@/hooks/useAuth';
 import { useTradingAccount } from '@/hooks/useTradingAccount';
+import { useToast } from '@/hooks/useToast';
 import * as ordersApi from '@/api/orders';
 import { formatWhen } from '@/lib/utils';
 import type { Order } from '@/types/api';
@@ -34,7 +37,23 @@ function tradeKey(order: Order): string {
   return order.trade_id == null ? 'none' : String(order.trade_id)
 }
 
-const columns: DataTableColumn<Order>[] = [
+function orderColumns(isAdmin: boolean): DataTableColumn<Order>[] {
+  return [
+  ...(isAdmin ? [{
+    key: 'owner',
+    label: 'Owner',
+    render: (_value: unknown, row: Order) => row.trade?.owner?.name ?? '—',
+  }] : []),
+  {
+    key: 'account',
+    label: 'Account',
+    render: (_value, row) => row.trade?.account?.account_name ?? '—',
+  },
+  {
+    key: 'bot',
+    label: 'Bot',
+    render: (_value, row) => row.trade?.bot?.name ?? '—',
+  },
   {
     key: 'instrument',
     label: 'Symbol',
@@ -87,16 +106,22 @@ const columns: DataTableColumn<Order>[] = [
       </Link>
     ),
   },
-]
+  ]
+}
 
 export default function OrdersPage() {
-  const { hasHydrated } = useAuth();
+  const { hasHydrated, hasRole } = useAuth();
   const { activeAccountId, isAllAccounts, activeAccount } = useTradingAccount();
+  const { toast } = useToast();
+  const isAdmin = hasRole('admin');
   const [page, setPage] = useState(1);
   const [symbolInput, setSymbolInput] = useState('');
   const [symbol, setSymbol] = useState('');
   const [date, setDate] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [status, setStatus] = useState('');
+  const [userId, setUserId] = useState('');
 
   useEffect(() => {
     const timer = setTimeout(() => setSymbol(symbolInput.trim()), 300);
@@ -105,16 +130,21 @@ export default function OrdersPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [activeAccountId, symbol, date, status]);
+  }, [activeAccountId, symbol, date, dateFrom, dateTo, status, userId]);
+
+  const filters = {
+    account_id: isAdmin ? undefined : (activeAccountId ?? undefined),
+    symbol: symbol || undefined,
+    date: date || undefined,
+    date_from: dateFrom || undefined,
+    date_to: dateTo || undefined,
+    status: status || undefined,
+    user_id: userId ? Number(userId) : undefined,
+  };
 
   const { data, isLoading } = useQuery({
-    queryKey: ['orders', page, activeAccountId, symbol, date, status],
-    queryFn: () => ordersApi.list(page, 20, {
-      account_id: activeAccountId ?? undefined,
-      symbol: symbol || undefined,
-      date: date || undefined,
-      status: status || undefined,
-    }),
+    queryKey: ['orders', page, filters],
+    queryFn: () => ordersApi.list(page, 20, filters),
     enabled: hasHydrated,
   });
 
@@ -137,12 +167,37 @@ export default function OrdersPage() {
     <PageShell
       title="Orders"
       description={
-        isAllAccounts
-          ? 'One grid, grouped by trade. A dark line starts each trade.'
-          : `Orders for ${activeAccount?.account_name ?? 'selected account'}. A dark line starts each trade.`
+        isAdmin
+          ? 'Every user\'s orders, grouped by trade. A dark line starts each trade.'
+          : isAllAccounts
+            ? 'One grid, grouped by trade. A dark line starts each trade.'
+            : `Orders for ${activeAccount?.account_name ?? 'selected account'}. A dark line starts each trade.`
+      }
+      actions={
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            void ordersApi.exportCsv(filters)
+              .then((result) => {
+                if (result.truncated) {
+                  toast({
+                    title: 'CSV truncated',
+                    description: `The file includes the first ${result.limit} matching orders.`,
+                  })
+                }
+              })
+              .catch((err: Error) => {
+                toast({ variant: 'destructive', title: 'Could not export orders', description: err.message })
+              })
+          }}
+        >
+          Export CSV
+        </Button>
       }
     >
-      <div className="mb-4 grid gap-3 md:grid-cols-3">
+      <div className="mb-4 grid gap-3 md:grid-cols-3 xl:grid-cols-4">
         <div className="space-y-1">
           <label htmlFor="order-symbol" className="text-xs text-muted-foreground">Symbol</label>
           <Input
@@ -163,6 +218,15 @@ export default function OrdersPage() {
           />
         </div>
         <div className="space-y-1">
+          <label htmlFor="order-from" className="text-xs text-muted-foreground">From</label>
+          <Input id="order-from" type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor="order-to" className="text-xs text-muted-foreground">To</label>
+          <Input id="order-to" type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} />
+        </div>
+        <AdminUserFilter value={userId} onChange={setUserId} enabled={isAdmin} />
+        <div className="space-y-1">
           <label htmlFor="order-status" className="text-xs text-muted-foreground">Status</label>
           <select
             id="order-status"
@@ -179,7 +243,7 @@ export default function OrdersPage() {
         </div>
       </div>
       <DataTable
-        columns={columns}
+        columns={orderColumns(isAdmin)}
         data={rows}
         isLoading={isLoading}
         isEmpty={!isLoading && rows.length === 0}

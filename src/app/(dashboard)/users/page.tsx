@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DataTable, DataTableColumn } from '@/components/data-display/DataTable';
 import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/button';
@@ -32,16 +32,63 @@ export default function UsersPage() {
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<User | null>(null);
   const [mobile, setMobile] = useState('');
   const [link, setLink] = useState<TelegramLink | null>(null);
   const [testType, setTestType] = useState<TelegramTestMessageType>('test');
   const [testMessage, setTestMessage] = useState('');
+  const [createName, setCreateName] = useState('');
+  const [createEmail, setCreateEmail] = useState('');
+  const [createPassword, setCreatePassword] = useState('');
+  const [createRole, setCreateRole] = useState('trader');
+  const [resetPassword, setResetPassword] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(searchInput.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['users', page, sortBy, sortOrder],
-    queryFn: () => usersApi.list(page, 20),
+    queryKey: ['users', page, sortBy, sortOrder, search],
+    queryFn: () => usersApi.list(page, 20, search || undefined),
     enabled: hasHydrated && hasRole('admin'),
+  });
+
+  const createUser = useMutation({
+    mutationFn: () => usersApi.create({
+      name: createName.trim(),
+      email: createEmail.trim(),
+      password: createPassword,
+      roles: [createRole],
+    }),
+    onSuccess: async () => {
+      setCreateName('');
+      setCreateEmail('');
+      setCreatePassword('');
+      setCreateRole('trader');
+      await queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast({ title: 'User created' });
+    },
+    onError: (error: unknown) => {
+      toast({ title: 'Could not create the user', description: errorMessage(error), variant: 'destructive' });
+    },
+  });
+
+  const savePassword = useMutation({
+    mutationFn: () => usersApi.update(selected!.id, { password: resetPassword }),
+    onSuccess: () => {
+      setResetPassword('');
+      toast({ title: 'Password reset' });
+    },
+    onError: (error: unknown) => {
+      toast({ title: 'Could not reset the password', description: errorMessage(error), variant: 'destructive' });
+    },
   });
 
   const saveMobile = useMutation({
@@ -140,6 +187,34 @@ export default function UsersPage() {
 
   return (
     <PageShell title="Users" description="Manage system users and their roles">
+      <form
+        className="mb-4 grid gap-3 rounded-lg border border-border bg-surface-1 p-4 md:grid-cols-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          createUser.mutate();
+        }}
+      >
+        <Input placeholder="Name" value={createName} onChange={(event) => setCreateName(event.target.value)} required />
+        <Input placeholder="Email" type="email" value={createEmail} onChange={(event) => setCreateEmail(event.target.value)} required />
+        <Input placeholder="Password" type="password" value={createPassword} onChange={(event) => setCreatePassword(event.target.value)} required minLength={8} />
+        <select
+          value={createRole}
+          onChange={(event) => setCreateRole(event.target.value)}
+          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="trader">Trader</option>
+          <option value="admin">Admin</option>
+        </select>
+        <Button type="submit" size="sm" disabled={createUser.isPending}>Create user</Button>
+      </form>
+      <div className="mb-4 max-w-sm">
+        <Input
+          type="search"
+          placeholder="Search name or email"
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+        />
+      </div>
       <DataTable
         columns={columns}
         data={data?.data || []}
@@ -148,6 +223,15 @@ export default function UsersPage() {
         sortBy={sortBy}
         sortOrder={sortOrder}
         onSort={(key) => setSortBy(key)}
+        pagination={
+          data?.meta
+            ? {
+                currentPage: data.meta.current_page,
+                totalPages: data.meta.last_page,
+                onPageChange: setPage,
+              }
+            : undefined
+        }
       />
 
       {selected && (
@@ -159,6 +243,27 @@ export default function UsersPage() {
           }}
         >
           <p className="text-sm font-medium text-foreground">Telegram alerts for {selected.name}</p>
+          <div className="mt-3 flex max-w-sm flex-wrap items-end gap-2">
+            <div className="flex-1 space-y-2">
+              <Label htmlFor="reset-password">Reset password</Label>
+              <Input
+                id="reset-password"
+                type="password"
+                value={resetPassword}
+                onChange={(event) => setResetPassword(event.target.value)}
+                minLength={8}
+              />
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={savePassword.isPending || resetPassword.length < 8}
+              onClick={() => savePassword.mutate()}
+            >
+              Reset password
+            </Button>
+          </div>
           <p className="mt-1 text-xs text-muted-foreground">
             Saving a number does not send messages. {selected.name} must open the link and share that same number in Telegram.
             {selected.telegram_linked ? ' This user is linked.' : ' This user is not linked yet.'}

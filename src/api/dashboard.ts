@@ -49,6 +49,7 @@ interface RawDashboardResponse {
   funds?: FundsSnapshot
   day_strip?: { signals: number; pending: number; open: number; rejected: number; failed_jobs: number }
   session_trades?: SessionTrade[]
+  recent_activity?: DashboardData['recent_activity']
   sync_alerts?: Array<{ name: string; last_success_at: string | null; stale: boolean }>
 }
 
@@ -80,6 +81,7 @@ export async function getDashboard(accountId?: number | null): Promise<Dashboard
     funds: raw.funds ?? [],
     day_strip: raw.day_strip ?? { signals: 0, pending: 0, open: 0, rejected: 0, failed_jobs: 0 },
     session_trades: raw.session_trades ?? [],
+    recent_activity: raw.recent_activity ?? [],
     sync_alerts: raw.sync_alerts ?? [],
   }
 }
