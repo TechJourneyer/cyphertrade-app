@@ -43,6 +43,25 @@ apiClient.interceptors.response.use(
       localStorage.removeItem('ct-auth')
       window.location.href = '/login'
     }
+
+    const data = error.response?.data as
+      | { message?: string; errors?: Record<string, Array<string | string[]>> }
+      | undefined
+    const firstError = data?.errors
+      ? Object.values(data.errors)
+          .flat(2)
+          .find((item): item is string => typeof item === 'string' && item.trim() !== '')
+      : undefined
+    if (firstError) {
+      error.message = firstError
+    } else if (
+      typeof data?.message === 'string'
+      && data.message !== ''
+      && data.message !== 'The given data was invalid.'
+    ) {
+      error.message = data.message
+    }
+
     return Promise.reject(error)
   },
 )

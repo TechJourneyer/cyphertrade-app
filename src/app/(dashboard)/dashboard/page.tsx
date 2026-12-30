@@ -107,10 +107,10 @@ export default function DashboardPage() {
           : 'Bot is active again.',
       })
     },
-    onError: (err: Error) => {
+    onError: (err: Error, bot) => {
       toast({
         variant: 'destructive',
-        title: 'Kill switch failed',
+        title: bot.status === 1 ? 'Could not pause bot' : 'Could not resume bot',
         description: err.message || 'Could not update bot status.',
       })
     },

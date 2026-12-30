@@ -268,7 +268,7 @@ function KillSwitchBar({ bot }: { bot: BotType }) {
     onError: (err: Error) => {
       toast({
         variant: 'destructive',
-        title: 'Kill switch failed',
+        title: isActive ? 'Could not pause bot' : 'Could not resume bot',
         description: err.message || 'Could not update bot status.',
       })
     },

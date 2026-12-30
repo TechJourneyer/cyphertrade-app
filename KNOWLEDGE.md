@@ -7,6 +7,9 @@ What to remember. Where it lives. What breaks if ignored.
 
 ## Notes
 
+### 2026-12-30 — API errors must show the field message (`feature/261230_one-active-bot-per-user`)
+Axios puts `Request failed with status code 422` on `error.message`. The client interceptor copies the first API `errors` value, or the API `message`, onto `error.message`. Pause and resume toasts read that text. Do not show the raw status line.
+
 ### 2026-12-25 — Telegram tests go through the API (`feature/261225_telegram-test-messages`)
 The users screen posts a message type to `/users/{id}/telegram-test`. The browser must not call Telegram, and it must not invent the sample alert text. Delivery uses the chat id the API already bound. A user who is only linked by mobile cannot receive the test.
 

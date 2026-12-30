@@ -2,6 +2,16 @@
 
 Newest entry first. Put the next `##` block directly under this paragraph. Do not append at the bottom.
 
+## 2026-12-30 — `feature/261230_one-active-bot-per-user` — Show the API reason when resume fails
+
+Pause and resume now show the API message, such as asking to pause the current bot first, instead of a raw 422 status.
+
+- Migrations: none
+- Restart: web
+- Directories / permissions: none
+- Seeders: none
+- Config (cockpit / bot / trading account): none
+
 ## 2026-12-25 — `feature/261225_telegram-test-messages` — Telegram test messages
 
 The users screen can send a sample alert or a custom note to a linked user's Telegram.
