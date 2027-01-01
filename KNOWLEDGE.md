@@ -7,6 +7,9 @@ What to remember. Where it lives. What breaks if ignored.
 
 ## Notes
 
+### 2027-01-01 — analytics token expiry is an API field (`feature/270101_analytics-token-expiry-alert`)
+The Analytics token page must show `expires_at` and `expires_in_days` from `/market/broker-credentials`. Do not decode the token in the browser, and do not invent an expiry from the save date. The secret never comes back from that endpoint.
+
 ### 2026-12-30 — admin lists show the owner (`feature/261230_admin-ops-convenience`)
 Admin trade, order, and bot screens must keep the owner label and user filter. Those admin lists must not send the personal account switcher's `account_id`, or another user's rows disappear. Trader lists still scope by account. Logout must clear the React Query cache and the persisted account switcher. The account list query key includes the signed-in user id. If the next user inherits the previous account id, trader orders and bots look empty. Profile is the trader's own Telegram link and password page. Admin All accounts is read-only; Connect stays on the owner's account page. Bot pause and resume stay on the pause button. Edit Bot is owner-only. When `locks_strategy_and_account` is true, Edit Bot disables strategy and account and omits those fields from the save. The API still rejects a change if the form is bypassed.
 

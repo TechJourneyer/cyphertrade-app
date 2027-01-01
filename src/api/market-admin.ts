@@ -40,6 +40,11 @@ export interface BrokerCredentialStatus {
   last_verified_at: string | null
   verification_ok: boolean | null
   verification_message: string | null
+  expires_at: string | null
+  expires_in_days: number | null
+  expired: boolean
+  expiring_soon: boolean
+  expiry_readable: boolean
   check?: TokenCheckResult
 }
 

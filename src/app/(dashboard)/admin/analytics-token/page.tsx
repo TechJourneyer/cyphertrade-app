@@ -9,6 +9,31 @@ import { SELECT_CLASS } from '@/components/forms/trading-account-fields'
 import { useAuth } from '@/hooks/useAuth'
 import * as marketAdminApi from '@/api/market-admin'
 
+function expiryLabel(status: {
+  expires_at: string | null
+  expires_in_days: number | null
+  expired: boolean
+  expiring_soon: boolean
+  expiry_readable: boolean
+}): string {
+  if (!status.expiry_readable || !status.expires_at) {
+    return 'Expiry date could not be read from this token.'
+  }
+
+  const when = new Date(status.expires_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+  if (status.expired) {
+    return `Expired ${when} IST.`
+  }
+
+  const days = status.expires_in_days
+  const remain = days === 1 ? '1 day left' : `${days ?? '—'} days left`
+  if (status.expiring_soon) {
+    return `Expires ${when} IST (${remain}). Replace it before market data stops.`
+  }
+
+  return `Expires ${when} IST (${remain}).`
+}
+
 function apiErrorMessage(error: unknown, fallback: string): string {
   if (typeof error === 'object' && error !== null && 'response' in error) {
     const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message
@@ -80,6 +105,12 @@ export default function AnalyticsTokenPage() {
           {current?.last_verified_at ? ` Last check ${new Date(current.last_verified_at).toLocaleString('en-IN')}.` : ''}
           {current?.verification_message ? ` ${current.verification_message}` : ''}
         </p>
+
+        {current?.has_token && (
+          <p className={`text-xs ${current.expired || current.expiring_soon || !current.expiry_readable ? 'text-warning' : 'text-muted-foreground'}`}>
+            {expiryLabel(current)}
+          </p>
+        )}
 
         <div className="space-y-1.5">
           <label className="text-sm font-medium text-foreground">Analytics token</label>
